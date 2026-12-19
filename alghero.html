@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scopri Alghero – Nicola e Valeria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div style="width:100%;box-sizing:border-box;background:#F4EEDF;color:#2B1017;font-family:'Ticketing','Share Tech Mono',ui-monospace,monospace;font-size:16px;line-height:1.5">
+
+<!-- NAV -->
+<header style="background:#6A1B2E;color:#C5A059;box-sizing:border-box;padding:20px 64px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between">
+<a href="index.html" style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;color:#C5A059">
+<span style="font-size:28px;letter-spacing:.2em">N &amp; V</span>
+<span style="font-size:13px;letter-spacing:.2em">AHO · 24.09.2027</span>
+</a>
+<nav style="display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:14px;letter-spacing:.18em">
+<a href="index.html#itinerario" style="color:#C5A059">ITINERARIO</a>
+<a href="index.html#viaggio" style="color:#C5A059">PRIMA DI PARTIRE</a>
+<a href="alghero.html" style="color:#F4EEDF;border-bottom:2px solid #C5A059">SCOPRI ALGHERO</a>
+<a href="checkin.html" style="background:#C5A059;color:#6A1B2E;padding:12px 22px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px">CHECK-IN</a>
+</nav>
+</header>
+
+<!-- HERO -->
+<section style="background:#6A1B2E;color:#F4EEDF;box-sizing:border-box;padding:48px 64px 64px">
+<div style="max-width:1232px;margin:0 auto;display:flex;flex-wrap:wrap;gap:24px 56px;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:680px">
+<span style="font-size:13px;letter-spacing:.3em;color:#C5A059">GUIDA DI DESTINAZIONE · DESTINATION GUIDE</span>
+<h1 style="margin:0;font-size:46px;line-height:1.1;font-weight:400;letter-spacing:.04em">Scopri Alghero</h1>
+<p style="margin:0;font-size:17px">Tutto quello che serve per muovervi in città: dove si festeggia, dove dormire, cosa vedere, le spiagge e i nostri posti preferiti per mangiare.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid #C5A059;border-radius:8px;font-size:12px;letter-spacing:.15em;color:#C5A059;min-width:320px">
+<div style="padding:14px 18px;border-right:1px dashed #C5A059"><div style="opacity:.8">AEROPORTO</div><div style="font-size:18px;color:#F4EEDF">AHO</div></div>
+<div style="padding:14px 18px;border-right:1px dashed #C5A059"><div style="opacity:.8">CERIMONIA</div><div style="font-size:18px;color:#F4EEDF">16:00</div></div>
+<div style="padding:14px 18px"><div style="opacity:.8">RICEVIMENTO</div><div style="font-size:18px;color:#F4EEDF">18:00</div></div>
+</div>
+</div>
+</section>
+
+<!-- MAPPA -->
+<section id="mappa" style="box-sizing:border-box;padding:64px 64px 32px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;letter-spacing:.3em;color:#6A1B2E">ROUTE MAP</span>
+<h2 style="margin:0;font-size:36px;font-weight:400;letter-spacing:.06em;color:#6A1B2E">La mappa</h2>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:10px" role="group" aria-label="Filtra per categoria" id="chips">
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<!-- mappa illustrata -->
+<div style="flex:999 1 620px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:2px solid #001F3F;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="position:relative;width:100%;aspect-ratio:648/408;background:#DCE5E3;border-radius:6px;overflow:hidden">
+<svg viewBox="0 0 648 408" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+<path d="M156 0 L163 48 L132 120 L84 192 L48 264 L67 336 L101 324 L120 276 L156 228 L182 221 L204 245 L180 307 L221 293 L254 269 L281 269 L324 245 L372 259 L408 300 L437 331 L451 355 L468 408 L648 408 L648 0 Z" fill="#F4EEDF" stroke="#6A1B2E" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M372 259 L384 163" stroke="#C5A059" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+<path d="M437 331 Q500 330 548 322" stroke="#C5A059" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+<g fill="#001F3F" font-family="Share Tech Mono, monospace" font-size="11" letter-spacing="2">
+<text x="18" y="396">MAR DI SARDEGNA</text>
+<text x="250" y="360">GOLFO DI ALGHERO</text>
+<text x="134" y="262" font-size="9">PORTO CONTE</text>
+<text x="22" y="352" font-size="9">CAPO CACCIA</text>
+<text x="330" y="282" font-size="9">FERTILIA</text>
+<text x="540" y="392" font-size="13">ALGHERO</text>
+<text x="398" y="158" font-size="9">AEROPORTO AHO</text>
+</g>
+<g transform="translate(372 151)" stroke="#001F3F" stroke-width="1.6" fill="none"><path d="M0 12 H24 M14 4 L24 12 L14 20"/></g>
+</svg>
+<div id="pins"></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font-size:12px;letter-spacing:.1em;color:#2B1017">
+<span>Mappa illustrativa, non in scala. Toccate un numero per i dettagli.</span>
+<a href="[LINK MAPPA GOOGLE CONDIVISA]" style="text-decoration:underline;color:#6A1B2E">APRI LA MAPPA COMPLETA</a>
+</div>
+</div>
+
+<!-- dettaglio selezionato -->
+<div style="flex:1 1 300px;min-width:0;box-sizing:border-box;background:#6A1B2E;color:#F4EEDF;border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:14px" id="detail" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ELENCO -->
+<section id="elenco" style="box-sizing:border-box;padding:32px 64px 56px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between">
+<h2 style="margin:0;font-size:28px;font-weight:400;letter-spacing:.06em;color:#6A1B2E"><span id="listTitle"></span></h2>
+<span style="font-size:13px;letter-spacing:.15em;color:#6A1B2E"><span id="count"></span> TAPPE</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px" id="cards">
+</div>
+</section>
+
+<!-- COME MUOVERSI -->
+<section id="muoversi" style="box-sizing:border-box;padding:24px 64px 88px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;letter-spacing:.3em;color:#6A1B2E">GETTING AROUND</span>
+<h2 style="margin:0;font-size:36px;font-weight:400;letter-spacing:.06em;color:#6A1B2E">Come muoversi</h2>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+<div style="box-sizing:border-box;border:2px solid #6A1B2E;border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:12px;color:#6A1B2E">
+<span style="font-size:13px;letter-spacing:.25em">01 · ARRIVO</span>
+<span style="font-size:22px;letter-spacing:.06em">Dall'aeroporto</span>
+<p style="margin:0;font-size:15px;color:#2B1017">L'aeroporto di Alghero-Fertilia (AHO) è a pochi chilometri dal centro. [BUS, TAXI E NAVETTE: ORARI E COSTI DA VERIFICARE]</p>
+</div>
+<div style="box-sizing:border-box;border:2px solid #6A1B2E;border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:12px;color:#6A1B2E">
+<span style="font-size:13px;letter-spacing:.25em">02 · IN GIRO</span>
+<span style="font-size:22px;letter-spacing:.06em">Auto consigliata</span>
+<p style="margin:0;font-size:15px;color:#2B1017">Il centro storico si gira a piedi. Per le spiagge del golfo, Capo Caccia e Porto Ferro conviene un'auto a noleggio: prenotatela presto, settembre è ancora alta stagione.</p>
+</div>
+<div style="box-sizing:border-box;border:2px solid #6A1B2E;border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:12px;color:#6A1B2E">
+<span style="font-size:13px;letter-spacing:.25em">03 · IL GRANDE GIORNO</span>
+<span style="font-size:22px;letter-spacing:.06em">Chiesa → Villa Sole</span>
+<p style="margin:0;font-size:15px;color:#2B1017">La chiesa è in centro storico, Villa Sole fuori città. [NAVETTA E PARCHEGGI DA DEFINIRE]</p>
+</div>
+</div>
+</section>
+
+<footer style="background:#4F1322;color:#C5A059;box-sizing:border-box;padding:28px 64px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:13px;letter-spacing:.15em">
+<span>NICOLA &amp; VALERIA · 24.09.2027 · ALGHERO</span>
+</footer>
+</div>
+<script src="js/alghero.js"></script>
+</body>
+</html>
