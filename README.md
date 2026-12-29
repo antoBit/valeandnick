@@ -6,6 +6,7 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | File | Cosa contiene |
 |---|---|
 | `index.html` | Home: itinerario (16:00 chiesa, 18:00 Villa Sole, 23:30 open bar), "Prima di partire", conto alla rovescia |
+| `img/capo-caccia-tramonto.jpg` | Foto in Home, al posto del passaporto |
 | `alghero.html` | Scopri Alghero: mappa Google My Maps incorporata (mappa illustrata se manca l'ID), filtri, scheda del luogo, elenco, "Come muoversi" |
 | `regali.html` | Servizi extra (regali): contributo libero al viaggio di nozze, riquadro con IBAN e causale (nessun pagamento online) |
 | `checkin.html` | Check-in RSVP con link personale `/nv-xxxxxxxx` (vedi GUIDA-CHECKIN.md) |
