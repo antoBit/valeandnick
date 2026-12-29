@@ -1,0 +1,3 @@
+# Link personali del check-in: nickandvale.world/nv-xxxxxxxx mostra checkin.html (l'URL resta quello del link)
+/nv-*    /checkin.html    200
+/NV-*    /checkin.html    200

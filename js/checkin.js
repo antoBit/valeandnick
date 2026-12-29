@@ -1,37 +1,33 @@
-// Check-in RSVP a 5 step: cerca prenotazione, passeggeri, menù, viaggio, carta d'imbarco.
+// Check-in RSVP con link personale: nickandvale.world/nv-xxxxxxxx
+// Step: benvenuti, passeggeri, menù, viaggio, carta d'imbarco.
 //
-// ATTENZIONE: questo è un PROTOTIPO. Gli inviti sono finti (INVITES qui sotto) e le risposte
-// NON vengono salvate da nessuna parte. Per la versione online servono:
-//   1. cercaInvito(codice, cognome)  -> legge l'invito dal foglio dati (es. Google Sheets + webhook n8n)
-//   2. salvaRisposte(payload)         -> scrive le risposte (vedi la funzione submit() più in basso)
+// CONFIGURAZIONE: incollare in API_URL l'URL dell'App web di Google Apps Script (finisce con /exec).
+// Finché API_URL è vuoto la pagina funziona in DEMO con dati finti: aprire /nv-demo2027 o checkin.html?codice=nv-demo2027.
 (function () {
-  // ---- DATI DI PROVA: da sostituire con la chiamata al backend ----
-  var INVITES = {
-    'NV-7K4Q': {
-      surname: 'Rossi', title: 'Famiglia Rossi', freeSlots: 0,
-      guests: [
-        { id: 'a1', name: 'Mario Rossi' },
-        { id: 'a2', name: 'Giulia Rossi' },
-        { id: 'a3', name: 'Luca Rossi', child: true, age: 8 }
-      ]
-    },
-    'NV-9M2X': {
-      surname: 'Bianchi', title: 'Anna Bianchi', freeSlots: 1,
-      guests: [{ id: 'b1', name: 'Anna Bianchi' }]
-    }
+  var API_URL = '';
+
+  var CODE_RE = /nv-[a-z0-9]{8}/i;
+  var DEMO = {
+    'nv-demo2027': [
+      { id: 'd1', nome: 'Mario Rossi', nomeProprio: 'Mario' },
+      { id: 'd2', nome: 'Giulia Rossi', nomeProprio: 'Giulia' },
+      { id: 'd3', nome: 'Figlio/a', bambino: true, daCompletare: true }
+    ]
   };
-  var SHOW_TEST_CODES = true; // mettere false nella versione online
+  var DEMO_SCADENZA = '2027-05-31T21:59:59.000Z';
 
   var DIET = ['Nessuna esigenza', 'Vegetariano', 'Vegano', 'Senza glutine', 'Senza lattosio', 'Frutta a guscio', 'Altro'];
   var DIET_CHILD = ['Menù bambino', 'Porzione adulta', 'Seggiolone', 'Senza glutine', 'Senza lattosio', 'Frutta a guscio', 'Altro'];
   var TRAVEL = ['Aereo (AHO)', 'Nave', 'Auto', 'Sono già in Sardegna'];
   var STAY = ['Ho già prenotato', 'Cerco consigli', 'Sistemazione propria'];
-  var STEP_NAMES = ['CERCA', 'PASSEGGERI', 'MENÙ', 'VIAGGIO', 'IMBARCO'];
+  var STEP_NAMES = ['BENVENUTI', 'PASSEGGERI', 'MENÙ', 'VIAGGIO', 'IMBARCO'];
 
   var s = {
-    step: 1, code: '', surname: '', invite: '', error: '',
-    attend: {}, diet: {}, plusOn: false, plusChosen: false, plusName: '',
-    notes: '', travel: '', stay: ''
+    step: 0, // 0 = caricamento / errore
+    status: 'loading', // loading | nocode | invalid | neterror | ok
+    code: '', membri: [], risposta: null, scadenza: '', modificabile: false,
+    attend: {}, diet: {}, names: {}, notes: '', travel: '', stay: '',
+    saving: false, error: ''
   };
 
   // ---- utilità ----
@@ -61,69 +57,105 @@
       btn('back', '← INDIETRO', BTN_BACK) + btn(nextAction, nextLabel, nextStyle || BTN_NEXT) + '</div>';
   }
 
-  // ---- dati derivati ----
-  function inv() { return INVITES[s.invite] || null; }
-  function hasFreeSlot() { var i = inv(); return !!(i && i.freeSlots > 0); }
-  function isAttending(id) { return s.attend[id] !== false; }
-  function roleOf(g) { return g.child ? 'BAMBINO · ' + g.age + ' ANNI' : 'PASSEGGERO'; }
-  function allGuests() {
-    var base = inv() ? inv().guests : [];
-    var plus = hasFreeSlot() && s.plusOn && s.plusName.trim() !== '' ? [{ id: 'p1', name: s.plusName.trim() }] : [];
-    return base.concat(plus);
+  // scelte che si escludono a vicenda: "Nessuna esigenza" con tutto il resto, "Menù bambino" con "Porzione adulta"
+  var EXCLUSIVE = { 'Nessuna esigenza': 'ALL', 'Menù bambino': ['Porzione adulta'], 'Porzione adulta': ['Menù bambino'] };
+  function toggleDiet(cur, v) {
+    if (cur.indexOf(v) >= 0) return cur.filter(function (x) { return x !== v; });
+    if (EXCLUSIVE[v] === 'ALL') return [v];
+    var out = cur.filter(function (x) { return x !== 'Nessuna esigenza' && (EXCLUSIVE[v] || []).indexOf(x) < 0; });
+    return out.concat([v]);
   }
-  function attending() { return allGuests().filter(function (g) { return isAttending(g.id); }); }
-  function dietOf(g) { return s.diet[g.id] || (g.child ? ['Menù bambino'] : []); }
+
+  // ---- dati derivati ----
+  function isAttending(id) { return s.attend[id] !== false; }
+  function nameOf(g) { return g.daCompletare ? (s.names[g.id] || '').trim() : g.nome; }
+  function labelOf(g) { return nameOf(g) || g.nome; }
+  function roleOf(g) { return g.bambino ? 'BAMBINO' : 'PASSEGGERO'; }
+  function attending() { return s.membri.filter(function (g) { return isAttending(g.id); }); }
+  function dietOf(g) { return s.diet[g.id] || (g.bambino ? ['Menù bambino'] : []); }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function greeting() {
+    var n = s.membri.filter(function (g) { return !g.daCompletare; }).map(function (g) { return g.nomeProprio || g.nome.split(' ')[0]; });
+    if (!n.length) return 'Ciao!';
+    return 'Ciao ' + (n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]) + '!';
+  }
+  // riporta nello stato del form le risposte già salvate
+  function loadAnswers() {
+    s.attend = {}; s.diet = {}; s.names = {}; s.notes = ''; s.travel = ''; s.stay = '';
+    var r = s.risposta;
+    if (!r) return;
+    (r.ospiti || []).forEach(function (o) {
+      s.attend[o.id] = !!o.partecipa;
+      if (o.partecipa) s.diet[o.id] = o.menu || [];
+      var g = s.membri.filter(function (m) { return m.id === o.id; })[0];
+      if (g && g.daCompletare && o.nome && o.nome !== g.nome) s.names[o.id] = o.nome;
+    });
+    s.notes = r.note_cucina || ''; s.travel = r.mezzo || ''; s.stay = r.alloggio || '';
+  }
+
+  // ---- schermate senza invito ----
+  function message(kicker, title, text, retry) {
+    return '<div style="display:flex;flex-direction:column;gap:24px">' + header(kicker, title, text) +
+      '<div style="display:flex;flex-wrap:wrap;gap:12px">' + (retry ? btn('retry', 'RIPROVA', BTN_BACK) : '') + '<a href="index.html" style="background:#001F3F;color:#C5A059;padding:12px 28px;min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px;font-size:15px;letter-spacing:.2em">TORNA ALLA HOME</a></div></div>';
+  }
+  function screen0() {
+    if (s.status === 'loading') return '<p style="margin:0;font-size:16px;letter-spacing:.15em">RICERCA PRENOTAZIONE IN CORSO…</p>';
+    if (s.status === 'nocode') return message('CHECK-IN', 'Usa il tuo link personale', 'Per fare il check-in apri il link che hai ricevuto con la partecipazione: ti porta direttamente alla tua prenotazione.');
+    if (s.status === 'neterror') return message('CHECK-IN', 'Connessione non riuscita', 'Non siamo riusciti a leggere la prenotazione. Controlla la connessione e riprova.', true);
+    return message('CHECK-IN', 'Codice non valido', 'Controlla di aver aperto il link completo ricevuto con la partecipazione.');
+  }
 
   // ---- step ----
   function step1() {
-    var h = '<div style="display:flex;flex-direction:column;gap:24px">' +
-      header('STEP 1 · PRENOTAZIONE', 'Trova la tua prenotazione', 'Inquadrando il QR il codice è già inserito. Altrimenti scrivilo qui, insieme al cognome indicato sulla partecipazione.') +
-      '<form id="searchForm" style="display:flex;flex-direction:column;gap:24px">' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><label for="code" style="font-size:13px;letter-spacing:.2em">CODICE PRENOTAZIONE</label>' +
-      '<input id="code" data-field="code" type="text" autocomplete="off" value="' + esc(s.code) + '" placeholder="NV-XXXX" style="' + INPUT + '"></div>' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><label for="surname" style="font-size:13px;letter-spacing:.2em">COGNOME</label>' +
-      '<input id="surname" data-field="surname" type="text" value="' + esc(s.surname) + '" placeholder="Il tuo cognome" style="' + INPUT + '"></div>' +
-      '</div>' + errorBox() +
-      '<div style="display:flex;justify-content:flex-end"><button type="submit" style="' + BTN_NEXT + '">CERCA PRENOTAZIONE →</button></div></form>';
-    if (SHOW_TEST_CODES) {
-      var t = 'cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.08em;border:2px solid #001F3F;background:transparent;color:#001F3F';
-      h += '<div style="box-sizing:border-box;border:2px dashed #001F3F;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">' +
-        '<span style="font-size:12px;letter-spacing:.2em">SOLO PROTOTIPO · CODICI DI PROVA</span><div style="display:flex;flex-wrap:wrap;gap:10px">' +
-        btn('useFamily', 'NV-7K4Q · FAMIGLIA GIÀ DEFINITA', t) + btn('usePlusOne', 'NV-9M2X · +1 LIBERO', t) + '</div></div>';
+    var done = !!s.risposta, sum = '';
+    var status = done
+      ? 'Check-in effettuato il ' + fmtDate(s.risposta.aggiornato_il) + '.'
+      : 'Check-in da completare.';
+    var dl = s.modificabile
+      ? (done ? 'Puoi modificare le risposte fino al ' + fmtDate(s.scadenza) + '.' : 'Ti chiediamo di rispondere entro il ' + fmtDate(s.scadenza) + '.')
+      : 'Il check-in è chiuso dal ' + fmtDate(s.scadenza) + '. Per cambiamenti scrivici direttamente.';
+    if (done) {
+      sum = '<div style="display:flex;flex-direction:column;gap:10px">' + s.risposta.ospiti.map(function (o) {
+        return '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center">' +
+          '<span style="font-size:18px;letter-spacing:.06em">' + esc(o.nome) + '</span>' +
+          '<span style="font-size:13px;letter-spacing:.18em">' + (o.partecipa ? 'CI SARÀ' : 'NON CI SARÀ') + '</span></div>';
+      }).join('') + '</div>';
+    } else {
+      sum = '<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;letter-spacing:.2em">PASSEGGERI SU QUESTA PRENOTAZIONE</span>' +
+        '<span style="font-size:18px;letter-spacing:.06em">' + s.membri.map(function (g) { return esc(g.nome); }).join(' · ') + '</span></div>';
     }
-    return h + '</div>';
+    var badge = '<span style="align-self:flex-start;font-size:12px;letter-spacing:.2em;padding:6px 14px;border-radius:999px;' +
+      (done ? 'background:#001F3F;color:#C5A059' : 'border:2px solid #001F3F') + '">' + (done ? 'CHECK-IN EFFETTUATO' : 'CHECK-IN DA FARE') + '</span>';
+    var actions = '';
+    if (s.modificabile) actions += btn('start', done ? 'MODIFICA RISPOSTE →' : 'INIZIA IL CHECK-IN →', BTN_NEXT);
+    if (done && attending().length) actions += btn('pass', 'CARTA D\'IMBARCO', BTN_BACK);
+    return '<div style="display:flex;flex-direction:column;gap:24px">' +
+      header('PRENOTAZIONE ' + esc(s.code.toUpperCase()), esc(greeting()), status + ' ' + dl) + badge + sum +
+      '<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end">' + actions + '</div></div>';
   }
 
   function step2() {
-    var i = inv();
-    var seats = i.guests.length + (hasFreeSlot() ? i.freeSlots : 0);
-    var sub = hasFreeSlot() ? 'Hai ' + seats + ' posti: il tuo e uno per un accompagnatore.' : 'Posti riservati: ' + seats + '. Indica per ogni persona se ci sarà.';
     var h = '<div style="display:flex;flex-direction:column;gap:24px">' +
-      header('STEP 2 · PASSEGGERI', 'Prenotazione trovata: ' + esc(i.title), sub) +
+      header('STEP 2 · PASSEGGERI', 'Chi sarà a bordo?', 'Posti riservati: ' + s.membri.length + '. Indica per ogni persona se ci sarà.') +
       '<div style="display:flex;flex-direction:column;gap:14px">';
-    i.guests.forEach(function (g) {
+    s.membri.forEach(function (g) {
       var yes = isAttending(g.id);
-      h += '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between">' +
-        '<div style="display:flex;flex-direction:column"><span style="font-size:12px;letter-spacing:.2em;opacity:.75">' + roleOf(g) + '</span><span style="font-size:20px;letter-spacing:.06em">' + esc(g.name) + '</span></div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
-        btn('attendYes', 'CI SARÒ', btnStyle(yes), ' data-id="' + g.id + '" aria-pressed="' + yes + '"') +
-        btn('attendNo', 'NON POTRÒ', btnStyle(!yes), ' data-id="' + g.id + '" aria-pressed="' + !yes + '"') +
-        '</div></div>';
-    });
-    if (hasFreeSlot()) {
-      var off = s.plusChosen && !s.plusOn;
       h += '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">' +
-        '<div style="display:flex;flex-direction:column"><span style="font-size:12px;letter-spacing:.2em;opacity:.75">ACCOMPAGNATORE (+1)</span><span style="font-size:16px;letter-spacing:.04em">Hai un posto in più: vuoi portare qualcuno?</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between">' +
+        '<div style="display:flex;flex-direction:column"><span style="font-size:12px;letter-spacing:.2em;opacity:.75">' + roleOf(g) + '</span><span style="font-size:20px;letter-spacing:.06em">' + esc(g.daCompletare ? (nameOf(g) || g.nome) : g.nome) + '</span></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
-        btn('plusYes', 'AGGIUNGO UN ACCOMPAGNATORE', btnStyle(s.plusOn), ' aria-pressed="' + s.plusOn + '"') +
-        btn('plusNo', 'VENGO DA SOLO/A', btnStyle(off), ' aria-pressed="' + off + '"') + '</div>';
-      if (s.plusOn) {
-        h += '<div style="display:flex;flex-direction:column;gap:8px"><label for="plusname" style="font-size:13px;letter-spacing:.2em">NOME E COGNOME DELL\'ACCOMPAGNATORE</label>' +
-          '<input id="plusname" data-field="plusName" type="text" value="' + esc(s.plusName) + '" placeholder="Nome Cognome" style="' + INPUT + '"></div>';
+        btn('attendYes', 'CI SARÒ', btnStyle(yes), ' data-id="' + esc(g.id) + '" aria-pressed="' + yes + '"') +
+        btn('attendNo', 'NON POTRÒ', btnStyle(!yes), ' data-id="' + esc(g.id) + '" aria-pressed="' + !yes + '"') +
+        '</div></div>';
+      if (g.daCompletare && yes) {
+        h += '<div style="display:flex;flex-direction:column;gap:8px"><label for="n_' + esc(g.id) + '" style="font-size:13px;letter-spacing:.2em">NOME E COGNOME</label>' +
+          '<input id="n_' + esc(g.id) + '" data-name="' + esc(g.id) + '" type="text" maxlength="80" value="' + esc(s.names[g.id] || '') + '" placeholder="Nome Cognome" style="' + INPUT + '"></div>';
       }
       h += '</div>';
-    }
+    });
     return h + '</div>' + errorBox() + nav('nextFromGuests', 'AVANTI →') + '</div>';
   }
 
@@ -136,19 +168,19 @@
       list.forEach(function (g) {
         var cur = dietOf(g);
         h += '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">' +
-          '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline"><span style="font-size:18px;letter-spacing:.06em">' + esc(g.name) + '</span><span style="font-size:12px;letter-spacing:.18em;opacity:.75">' + roleOf(g) + '</span></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline"><span style="font-size:18px;letter-spacing:.06em">' + esc(labelOf(g)) + '</span><span style="font-size:12px;letter-spacing:.18em;opacity:.75">' + roleOf(g) + '</span></div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
-          (g.child ? DIET_CHILD : DIET).map(function (label) {
+          (g.bambino ? DIET_CHILD : DIET).map(function (label) {
             var on = cur.indexOf(label) >= 0;
-            return btn('diet', esc(label), chipStyle(on), ' data-id="' + g.id + '" data-value="' + esc(label) + '" aria-pressed="' + on + '"');
+            return btn('diet', esc(label), chipStyle(on), ' data-id="' + esc(g.id) + '" data-value="' + esc(label) + '" aria-pressed="' + on + '"');
           }).join('') + '</div></div>';
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:8px"><label for="notes" style="font-size:13px;letter-spacing:.2em">NOTE PER LA CUCINA (FACOLTATIVO)</label>' +
-        '<input id="notes" data-field="notes" type="text" value="' + esc(s.notes) + '" placeholder="Es. specificare allergie particolari" style="' + INPUT + ';font-size:16px;letter-spacing:normal"></div>';
+        '<input id="notes" data-field="notes" type="text" maxlength="300" value="' + esc(s.notes) + '" placeholder="Es. specificare allergie particolari" style="' + INPUT + ';font-size:16px;letter-spacing:normal"></div>';
     } else {
       h += '<p style="margin:0;font-size:15px;color:#0A1A2E">Nessun passeggero confermato: puoi passare allo step successivo.</p>';
     }
-    return h + nav('next', 'AVANTI →') + '</div>';
+    return h + errorBox() + nav('nextFromMenu', 'AVANTI →') + '</div>';
   }
 
   function chips(list, key) {
@@ -158,20 +190,20 @@
     }).join('');
   }
   function step4() {
+    var label = s.saving ? 'SALVATAGGIO…' : 'CONFERMA CHECK-IN';
     return '<div style="display:flex;flex-direction:column;gap:24px">' +
       header('STEP 4 · VIAGGIO E ALLOGGIO', 'Come arriverete ad Alghero?', 'Ci aiuta a organizzare gli spostamenti. Nella pagina <a href="alghero.html" style="text-decoration:underline">Scopri Alghero</a> trovate i nostri consigli su trasporti e alloggi.') +
       '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;letter-spacing:.2em">MEZZO DI TRASPORTO</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + chips(TRAVEL, 'travel') + '</div></div>' +
       '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;letter-spacing:.2em">ALLOGGIO</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + chips(STAY, 'stay') + '</div></div>' +
-      errorBox() + nav('submit', 'CONFERMA CHECK-IN', BTN_NEXT.replace('background:#001F3F;color:#C5A059', 'background:#C5A059;color:#001F3F')) + '</div>';
+      errorBox() + nav('submit', label, BTN_NEXT.replace('background:#001F3F;color:#C5A059', 'background:#C5A059;color:#001F3F') + (s.saving ? ';opacity:.6;cursor:wait' : '')) + '</div>';
   }
-
   function step5() {
     var list = attending();
     var has = list.length > 0;
-    var names = list.map(function (g) { return g.name.toUpperCase(); }).join(' / ');
+    var names = list.map(function (g) { return labelOf(g).toUpperCase(); }).join(' / ');
     var h = '<div style="display:flex;flex-direction:column;gap:24px">' +
       header('STEP 5 · IMBARCO', has ? 'Check-in completato: buon viaggio!' : 'Grazie per averci avvisato',
-        has ? 'Ecco la vostra carta d\'imbarco. Non vediamo l\'ora di festeggiare con voi.' : 'Ci dispiace non potervi avere a bordo. Potete cambiare risposta fino alla data limite.');
+        has ? 'Ecco la vostra carta d\'imbarco. Non vediamo l\'ora di festeggiare con voi.' : 'Ci dispiace non potervi avere a bordo.' + (s.modificabile ? ' Potete cambiare risposta fino al ' + fmtDate(s.scadenza) + '.' : ''));
     if (has) {
       h += '<div style="position:relative;display:flex;background:#001F3F;color:#F4EEDF;border-radius:14px">' +
         '<div style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:24px 28px;display:flex;flex-direction:column;gap:16px">' +
@@ -180,7 +212,7 @@
         '<svg width="40" height="20" viewBox="0 0 48 24" fill="none" stroke="#C5A059" stroke-width="2" aria-hidden="true"><path d="M2 12 H44 M34 4 L44 12 L34 20"/></svg><span>AHO</span></div>' +
         '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;font-size:13px;letter-spacing:.12em">' +
         '<div style="grid-column:span 2"><div style="color:#C5A059">PASSEGGERI</div><div style="font-size:17px">' + esc(names) + '</div></div>' +
-        '<div><div style="color:#C5A059">PRENOTAZIONE</div><div style="font-size:17px">' + esc(s.invite) + '</div></div>' +
+        '<div><div style="color:#C5A059">PRENOTAZIONE</div><div style="font-size:17px">' + esc(s.code.toUpperCase()) + '</div></div>' +
         '<div><div style="color:#C5A059">DATA</div><div style="font-size:17px">24 SET 2027</div></div>' +
         '<div><div style="color:#C5A059">IMBARCO</div><div style="font-size:17px">16:00</div></div>' +
         '<div><div style="color:#C5A059">POSTO</div><div style="font-size:17px">A SORPRESA</div></div></div>' +
@@ -191,90 +223,123 @@
         '<div style="position:absolute;right:138px;top:-12px;width:24px;height:24px;border-radius:50%;background:#F4EEDF"></div>' +
         '<div style="position:absolute;right:138px;bottom:-12px;width:24px;height:24px;border-radius:50%;background:#F4EEDF"></div></div>';
     }
-    return h + '<p style="margin:0;font-size:14px;color:#0A1A2E">Puoi modificare le risposte fino al 25 maggio 2027. Il tavolo ti verrà comunicato più avanti.</p>' +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">' + btn('edit', 'MODIFICA RISPOSTE', BTN_BACK) +
+    return h + '<p style="margin:0;font-size:14px;color:#0A1A2E">' + (s.modificabile ? 'Puoi modificare le risposte fino al ' + fmtDate(s.scadenza) + ' riaprendo lo stesso link. ' : '') + 'Il tavolo ti verrà comunicato più avanti.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">' + (s.modificabile ? btn('edit', 'MODIFICA RISPOSTE', BTN_BACK) : '<span></span>') +
       '<a href="index.html" style="background:#001F3F;color:#C5A059;padding:12px 28px;min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px;font-size:15px;letter-spacing:.2em">TORNA ALLA HOME</a></div></div>';
   }
 
   function render() {
-    document.getElementById('progress').innerHTML = STEP_NAMES.map(function (n, i) {
+    var prog = document.getElementById('progress');
+    prog.innerHTML = s.step === 0 ? '' : STEP_NAMES.map(function (n, i) {
       var cur = i + 1 === s.step, done = i + 1 < s.step;
       var st = 'box-sizing:border-box;min-height:36px;padding:6px 14px;border-radius:999px;font-size:12px;letter-spacing:.18em;display:inline-flex;align-items:center;border:1px solid #C5A059;' +
         (cur ? 'background:#C5A059;color:#001F3F;' : done ? 'background:#00152B;color:#C5A059;' : 'background:transparent;color:#C5A059;');
       return '<li style="' + st + '"' + (cur ? ' aria-current="step"' : '') + '>' + (i + 1) + ' · ' + n + '</li>';
     }).join('');
-    document.getElementById('step').innerHTML = [step1, step2, step3, step4, step5][s.step - 1]();
+    document.getElementById('step').innerHTML = [screen0, step1, step2, step3, step4, step5][s.step]();
   }
   function go(step) { s.step = step; s.error = ''; render(); window.scrollTo(0, 0); }
 
-  // ---- ricerca e salvataggio (da collegare al backend) ----
-  function search() {
-    var c = s.code.trim().toUpperCase().replace(/\s+/g, '');
-    var found = INVITES[c];
-    if (found && found.surname.toLowerCase() === s.surname.trim().toLowerCase()) {
-      Object.assign(s, { invite: c, attend: {}, diet: {}, plusOn: false, plusChosen: false, plusName: '' });
-      go(2);
-    } else {
-      s.error = 'Codice o cognome non corretti. Controlla la partecipazione.';
-      render();
+  // ---- backend ----
+  function load(code) {
+    if (!API_URL) {
+      var d = DEMO[code];
+      return Promise.resolve(d ? { ok: true, codice: code, membri: d, risposta: null, scadenza: DEMO_SCADENZA, modificabile: new Date() <= new Date(DEMO_SCADENZA) } : { ok: false });
     }
+    return fetch(API_URL + '?code=' + encodeURIComponent(code)).then(function (r) { return r.json(); });
+  }
+  function save(payload) {
+    if (!API_URL) {
+      console.log('DEMO – risposte NON salvate:', payload);
+      return Promise.resolve({ ok: true, risposta: {
+        ospiti: payload.ospiti.map(function (o) { return { id: o.id, nome: o.nome, partecipa: o.partecipa, menu: o.menu }; }),
+        note_cucina: payload.note_cucina, mezzo: payload.mezzo, alloggio: payload.alloggio, aggiornato_il: new Date().toISOString() } });
+    }
+    // text/plain evita il preflight CORS, Apps Script legge comunque il JSON
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
   }
   function submit() {
+    if (s.saving) return;
     var payload = {
-      codice: s.invite,
-      ospiti: allGuests().map(function (g) {
+      code: s.code,
+      ospiti: s.membri.map(function (g) {
         var yes = isAttending(g.id);
-        return { id: g.id, nome: g.name, partecipa: yes, menu: yes ? dietOf(g) : [] };
+        return { id: g.id, nome: labelOf(g), partecipa: yes, menu: yes ? dietOf(g) : [] };
       }),
-      note_cucina: s.notes,
-      mezzo: s.travel,
-      alloggio: s.stay,
-      data_risposta: new Date().toISOString()
+      note_cucina: s.notes, mezzo: s.travel, alloggio: s.stay
     };
-    // TODO: inviare "payload" al backend, es.:
-    // fetch('https://[WEBHOOK-N8N]/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    console.log('RSVP da salvare:', payload);
-    go(5);
+    s.saving = true; s.error = ''; render();
+    save(payload).then(function (res) {
+      s.saving = false;
+      if (res && res.ok) { s.risposta = res.risposta; return go(5); }
+      s.error = res && res.error === 'scaduto' ? 'Il check-in è chiuso: per cambiamenti scrivici direttamente.' : 'Salvataggio non riuscito. Riprova tra poco.';
+      render();
+    }).catch(function () {
+      s.saving = false; s.error = 'Connessione non riuscita. Controlla la rete e riprova.'; render();
+    });
   }
 
   // ---- eventi ----
   document.addEventListener('input', function (e) {
-    var f = e.target.getAttribute && e.target.getAttribute('data-field');
-    if (f) s[f] = e.target.value;
-  });
-  document.addEventListener('submit', function (e) {
-    if (e.target.id === 'searchForm') { e.preventDefault(); search(); }
+    var t = e.target, f = t.getAttribute && t.getAttribute('data-field'), n = t.getAttribute && t.getAttribute('data-name');
+    if (f) s[f] = t.value;
+    if (n) s.names[n] = t.value;
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-action]');
     if (!b) return;
     var a = b.getAttribute('data-action'), id = b.getAttribute('data-id'), v = b.getAttribute('data-value');
     switch (a) {
-      case 'useFamily': s.code = 'NV-7K4Q'; s.surname = 'Rossi'; s.error = ''; break;
-      case 'usePlusOne': s.code = 'NV-9M2X'; s.surname = 'Bianchi'; s.error = ''; break;
+      case 'start': loadAnswers(); return go(2);
+      case 'pass': return go(5);
       case 'attendYes': s.attend[id] = true; break;
       case 'attendNo': s.attend[id] = false; break;
-      case 'plusYes': s.plusOn = true; s.plusChosen = true; s.error = ''; break;
-      case 'plusNo': s.plusOn = false; s.plusChosen = true; s.plusName = ''; s.error = ''; break;
       case 'diet':
-        var g = allGuests().filter(function (x) { return x.id === id; })[0];
-        var cur = dietOf(g);
-        s.diet[id] = cur.indexOf(v) >= 0 ? cur.filter(function (x) { return x !== v; }) : cur.concat([v]);
+        var g = s.membri.filter(function (x) { return x.id === id; })[0];
+        s.diet[id] = toggleDiet(dietOf(g), v);
         break;
+      case 'nextFromMenu':
+        var altro = attending().some(function (g) { return dietOf(g).indexOf('Altro') >= 0; });
+        if (altro && !s.notes.trim()) { s.error = 'Avete scelto «Altro»: scriveteci nelle note per la cucina di cosa si tratta.'; break; }
+        return go(4);
+      case 'retry': return boot();
       case 'pick': s[b.getAttribute('data-key')] = s[b.getAttribute('data-key')] === v ? '' : v; break;
       case 'nextFromGuests':
-        if (hasFreeSlot() && s.plusOn && s.plusName.trim() === '') { s.error = 'Inserisci nome e cognome dell\'accompagnatore.'; break; }
+        var missing = s.membri.filter(function (g) { return g.daCompletare && isAttending(g.id) && !nameOf(g); });
+        if (missing.length) { s.error = 'Inserisci nome e cognome di chi sarà con voi.'; break; }
         return go(3);
       case 'next': return go(Math.min(5, s.step + 1));
       case 'back': return go(Math.max(1, s.step - 1));
-      case 'edit': return go(2);
+      case 'edit': loadAnswers(); return go(2);
       case 'submit': return submit();
     }
     render();
   });
 
-  // Codice precompilato dal QR: checkin.html?codice=NV-7K4Q
-  var qs = new URLSearchParams(location.search).get('codice');
-  if (qs) s.code = qs.toUpperCase();
-  render();
+  // ---- avvio: codice dal percorso (/nv-xxxxxxxx), da ?codice= o dall'ultima visita ----
+  function findCode() {
+    var m = location.pathname.match(CODE_RE) || (new URLSearchParams(location.search).get('codice') || '').match(CODE_RE);
+    if (m) return m[0].toLowerCase();
+    try { return localStorage.getItem('nv-codice') || ''; } catch (err) { return ''; }
+  }
+  function boot() {
+    s.status = 'loading'; s.step = 0; render();
+    load(s.code).then(function (res) {
+      if (!res || !res.ok) {
+        // codice sconosciuto -> "non valido"; problema del server -> "riprova"
+        s.status = res && res.error && res.error !== 'codice_non_valido' ? 'neterror' : 'invalid';
+        if (s.status === 'neterror') return render();
+        try { if (localStorage.getItem('nv-codice') === s.code) localStorage.removeItem('nv-codice'); } catch (err) {}
+        return render();
+      }
+      try { localStorage.setItem('nv-codice', s.code); } catch (err) {}
+      s.status = 'ok'; s.membri = res.membri; s.risposta = res.risposta; s.scadenza = res.scadenza; s.modificabile = res.modificabile;
+      loadAnswers();
+      go(1);
+    }).catch(function () { s.status = 'neterror'; render(); });
+  }
+
+  s.code = findCode();
+  if (!s.code) { s.status = 'nocode'; render(); return; }
+  boot();
 })();

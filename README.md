@@ -8,25 +8,23 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | `index.html` | Home: itinerario (16:00 chiesa, 18:00 Villa Sole, 23:30 open bar), "Prima di partire", conto alla rovescia |
 | `alghero.html` | Scopri Alghero: mappa Google My Maps incorporata (mappa illustrata se manca l'ID), filtri, scheda del luogo, elenco, "Come muoversi" |
 | `regali.html` | Servizi extra (regali): contributo libero al viaggio di nozze, riquadro con IBAN e causale (nessun pagamento online) |
-| `checkin.html` | Check-in RSVP in 5 step (prototipo) |
+| `checkin.html` | Check-in RSVP con link personale `/nv-xxxxxxxx` (vedi GUIDA-CHECKIN.md) |
+| `_redirects` | Regola Netlify: `/nv-*` mostra `checkin.html` |
 | `css/style.css` | Font e stili comuni (gli stili di dettaglio sono inline nell'HTML) |
 | `js/countdown.js` | Giorni mancanti al 24/09/2027 |
 | `js/alghero.js` | Dati dei luoghi (array `raw`) e logica di mappa/filtri |
 | `js/regali.js` | Apre il riquadro del bonifico e gestisce i pulsanti «Copia» |
 | `strumenti/inserisci-iban.js` | Inserisce IBAN e intestatari durante la pubblicazione su Netlify (vedi "IBAN") |
-| `js/checkin.js` | Logica del check-in |
+| `js/checkin.js` | Logica del check-in (in alto `API_URL` da compilare) |
+| `GUIDA-CHECKIN.md` | Guida passo passo: foglio Google, Apps Script, Netlify, invio link |
 | `fonts/` | Ticketing.ttf, Skyfont.otf |
 
 ## Pubblicazione
-Va bene qualsiasi hosting statico (es. Netlify, GitHub Pages, Cloudflare Pages, o lo spazio del dominio): basta caricare la cartella così com'è, con HTTPS attivo.
+Netlify, dominio nickandvale.world, con HTTPS attivo. I link personali funzionano grazie a `_redirects`, che è specifico di Netlify.
 
 ## Da completare prima di andare online
-1. **Check-in (backend)**: in `js/checkin.js` gli inviti sono DATI DI PROVA e le risposte non vengono salvate.
-   - sostituire `INVITES` con una chiamata che legge l'invito da codice + cognome;
-   - in `submit()` inviare il `payload` (c'è un esempio `fetch` commentato). Proposta: Google Sheets + webhook n8n;
-   - mettere `SHOW_TEST_CODES = false`.
-   - Il QR della partecipazione può puntare a `checkin.html?codice=NV-XXXX`: il codice viene precompilato.
-2. **Segnaposto tra parentesi quadre** `[...]`: IBAN e intestatari in `regali.html` (non scriverli nella repo, che è pubblica: vedi "IBAN"), alberghi convenzionati, navetta e parcheggi, bus/taxi aeroporto, dress code, contatto, data limite RSVP nella Home.
+1. **Check-in**: seguire `GUIDA-CHECKIN.md` (foglio Google + Apps Script, poi incollare l'URL in `API_URL` di `js/checkin.js`). Senza URL la pagina resta in modalità demo e non salva.
+2. **Segnaposto tra parentesi quadre** `[...]`: IBAN e intestatari in `regali.html` (non scriverli nella repo, che è pubblica: vedi "IBAN"), alberghi convenzionati, navetta e parcheggi, bus/taxi aeroporto, dress code, contatto.
 3. **Luoghi in `alghero.js`**: spiagge, luoghi e ristoranti sono una prima selezione con etichetta "PROPOSTA · DA CONFERMARE"; i pin sono indicativi (mappa non in scala). Per togliere l'etichetta, eliminare `tag: P` dal luogo.
 4. **Font**: Skyfont ha licenza NonCommercial (ok per uso personale, da verificare); verificare anche la licenza di Ticketing prima della pubblicazione.
 
