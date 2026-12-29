@@ -1,6 +1,6 @@
 /* Sito matrimonio Nicola & Valeria – stili comuni */
-@font-face{font-family:'Ticketing';src:url(../fonts/Ticketing.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'Skyfont';src:url(../fonts/Skyfont.otf) format('opentype');font-display:swap}
+@font-face{font-family:'Ticketing';src:url(../fonts/Ticketing.woff2) format('woff2'),url(../fonts/Ticketing.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Skyfont';src:url(../fonts/Skyfont.woff2) format('woff2'),url(../fonts/Skyfont.otf) format('opentype');font-display:swap}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:'Ticketing','Share Tech Mono',ui-monospace,monospace;background:#F4EEDF}
 body.dark{background:#001F3F}

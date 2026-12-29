@@ -10,6 +10,7 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | `regali.html` | Servizi extra (regali): contributo libero al viaggio di nozze, riquadro con IBAN e causale (nessun pagamento online) |
 | `checkin.html` | Check-in RSVP con link personale `/nv-xxxxxxxx` (vedi GUIDA-CHECKIN.md) |
 | `lettera.html` | Lettera di invito (busta con sigillo, poi carta d'imbarco) mostrata sopra il check-in alla prima apertura del link. Riceve nomi, codice e scadenza da `checkin.js` |
+| `_headers` | Intestazioni Netlify: protezioni di base e cache dei font |
 | `_redirects` | Regola Netlify: `/nv-*` mostra `checkin.html` |
 | `css/style.css` | Font e stili comuni (gli stili di dettaglio sono inline nell'HTML) |
 | `js/countdown.js` | Giorni mancanti al 24/09/2027 |
@@ -18,7 +19,7 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | `strumenti/inserisci-iban.js` | Inserisce IBAN e intestatari durante la pubblicazione su Netlify (vedi "IBAN") |
 | `js/checkin.js` | Logica del check-in (in alto `API_URL` da compilare) |
 | `GUIDA-CHECKIN.md` | Guida passo passo: foglio Google, Apps Script, Netlify, invio link |
-| `fonts/` | Ticketing.ttf, Skyfont.otf |
+| `fonts/` | Ticketing e Skyfont in formato `.woff2` (solo lettere latine, circa 31 KB in tutto); `.ttf` e `.otf` originali come riserva |
 
 ## Pubblicazione
 Netlify, dominio nickandvale.world, con HTTPS attivo. I link personali funzionano grazie a `_redirects`, che è specifico di Netlify.
