@@ -27,8 +27,8 @@
 
 <!-- HERO -->
 <section style="background:#001F3F;color:#F4EEDF;box-sizing:border-box;padding:48px 64px 64px">
-<div style="max-width:1232px;margin:0 auto;display:flex;flex-wrap:wrap;gap:24px 56px;align-items:flex-end;justify-content:space-between">
-<div style="display:flex;flex-direction:column;gap:12px;max-width:680px">
+<div style="max-width:1232px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px 56px;align-items:center;justify-content:space-between">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:32px;max-width:680px"><div style="display:flex;flex-direction:column;gap:12px">
 <span style="font-size:13px;letter-spacing:.3em;color:#C5A059">GUIDA DI DESTINAZIONE · DESTINATION GUIDE</span>
 <h1 style="margin:0;font-size:46px;line-height:1.1;font-weight:400;letter-spacing:.04em">Scopri Alghero</h1>
 <p style="margin:0;font-size:17px">Tutto quello che serve per muovervi in città: dove si festeggia, dove dormire, cosa vedere, le spiagge e i nostri posti preferiti per mangiare.</p>
@@ -37,6 +37,18 @@
 <div style="padding:14px 18px;border-right:1px dashed #C5A059"><div style="opacity:.8">AEROPORTO</div><div style="font-size:18px;color:#F4EEDF">AHO</div></div>
 <div style="padding:14px 18px;border-right:1px dashed #C5A059"><div style="opacity:.8">CERIMONIA</div><div style="font-size:18px;color:#F4EEDF">16:00</div></div>
 <div style="padding:14px 18px"><div style="opacity:.8">RICEVIMENTO</div><div style="font-size:18px;color:#F4EEDF">18:00</div></div>
+</div>
+</div>
+<div class="polaroid" role="group" aria-roledescription="carosello" aria-label="Le nostre foto di Alghero">
+<div class="pila">
+<figure><img src="img/polaroid-tramonto.jpg" width="800" height="800" alt="Il sole tramonta dietro Capo Caccia, con una barca a vela sul mare" draggable="false"><figcaption>TRAMONTO SU CAPO CACCIA</figcaption></figure>
+<figure><img src="img/polaroid-torre.jpg" width="800" height="800" alt="Antica torre in pietra tra le palme, sui bastioni di Alghero" draggable="false"><figcaption>I BASTIONI</figcaption></figure>
+<figure><img src="img/polaroid-promontorio.jpg" width="800" height="800" alt="Un promontorio con una villa sul mare blu, sotto un cielo con qualche nuvola" draggable="false"><figcaption>IL MARE DI ALGHERO</figcaption></figure>
+<figure><img src="img/polaroid-scogliera.jpg" width="800" height="800" alt="Scogliera a picco sul mare mosso" draggable="false"><figcaption>LA SCOGLIERA</figcaption></figure>
+<figure><img src="img/polaroid-costa.jpg" width="800" height="800" alt="Costa rocciosa al sole, con le case di Alghero sullo sfondo" draggable="false"><figcaption>LA COSTA</figcaption></figure>
+<figure><img src="img/polaroid-golfo.jpg" width="800" height="800" alt="Strada panoramica verso il mare, con Capo Caccia all’orizzonte" draggable="false"><figcaption>CAPO CACCIA DA LONTANO</figcaption></figure>
+</div>
+<div class="pol-nav"><button type="button" data-dir="-1" aria-label="Foto precedente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button><span aria-live="polite">1 / 6</span><button type="button" data-dir="1" aria-label="Foto successiva"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg></button></div>
 </div>
 </div>
 </section>
@@ -123,6 +135,7 @@
 <span>NICOLA &amp; VALERIA · 24.09.2027 · ALGHERO</span>
 </footer>
 </div>
+<script src="js/polaroid.js"></script>
 <script src="js/alghero.js"></script>
 </body>
 </html>
