@@ -6,7 +6,7 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | File | Cosa contiene |
 |---|---|
 | `index.html` | Home: itinerario (16:00 chiesa, 18:00 Villa Sole, 23:30 open bar), "Prima di partire", conto alla rovescia |
-| `alghero.html` | Scopri Alghero: mappa illustrata con filtri, scheda del luogo, elenco, "Come muoversi" |
+| `alghero.html` | Scopri Alghero: mappa Google My Maps incorporata (mappa illustrata se manca l'ID), filtri, scheda del luogo, elenco, "Come muoversi" |
 | `checkin.html` | Check-in RSVP in 5 step (prototipo) |
 | `css/style.css` | Font e stili comuni (gli stili di dettaglio sono inline nell'HTML) |
 | `js/countdown.js` | Giorni mancanti al 24/09/2027 |
@@ -23,6 +23,10 @@ Va bene qualsiasi hosting statico (es. Netlify, GitHub Pages, Cloudflare Pages, 
    - in `submit()` inviare il `payload` (c'è un esempio `fetch` commentato). Proposta: Google Sheets + webhook n8n;
    - mettere `SHOW_TEST_CODES = false`.
    - Il QR della partecipazione può puntare a `checkin.html?codice=NV-XXXX`: il codice viene precompilato.
-2. **Segnaposto tra parentesi quadre** `[...]`: alberghi convenzionati, link mappa Google condivisa, navetta e parcheggi, bus/taxi aeroporto, dress code, regali, contatto, data limite RSVP nella Home.
+2. **Segnaposto tra parentesi quadre** `[...]`: alberghi convenzionati, navetta e parcheggi, bus/taxi aeroporto, dress code, regali, contatto, data limite RSVP nella Home.
 3. **Luoghi in `alghero.js`**: spiagge, luoghi e ristoranti sono una prima selezione con etichetta "PROPOSTA · DA CONFERMARE"; i pin sono indicativi (mappa non in scala). Per togliere l'etichetta, eliminare `tag: P` dal luogo.
 4. **Font**: Skyfont ha licenza NonCommercial (ok per uso personale, da verificare); verificare anche la licenza di Ticketing prima della pubblicazione.
+
+## Mappa Google (Scopri Alghero)
+- L'ID della mappa è in cima a `js/alghero.js`, in `MYMAPS_ID`: è il testo dopo `mid=` nel codice di incorporamento di My Maps. La mappa deve essere pubblica ("Chiunque abbia il link").
+- Se `MYMAPS_ID` è vuoto la pagina mostra la mappa illustrata. L'elenco dei luoghi sotto resta uguale in entrambi i casi.

@@ -2,7 +2,12 @@
 // Per aggiungere o modificare un luogo basta cambiare l'array "raw" qui sotto.
 // x, y = posizione del pin sulla mappa illustrata (riquadro 648 x 408).
 (function () {
-    var CATS = {
+  // MAPPA GOOGLE (My Maps): incollate qui l'ID della mappa, cioè il testo dopo "mid=" nel
+  // codice di incorporamento (es. <iframe src="https://www.google.com/maps/d/embed?mid=1AbC...">).
+  // Finché resta vuoto, il sito mostra la mappa illustrata con i pin numerati.
+  var MYMAPS_ID = '1N5u8VR-OK-DO3YDekVHln_9Eh3JcDUI';
+
+  var CATS = {
     matrimonio: { label: 'MATRIMONIO', color: '#001F3F' },
     alberghi: { label: 'ALBERGHI CONVENZIONATI', color: '#6A1B2E' },
     vedere: { label: 'DA VEDERE', color: '#7A5A14' },
@@ -12,8 +17,8 @@
   var q = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s);
   var P = 'PROPOSTA · DA CONFERMARE';
   var raw = [
-    { id: 'chiesa', cat: 'matrimonio', name: 'Chiesa di San Francesco', zone: 'Via Carlo Alberto, 46 · centro storico', desc: 'Cerimonia alle 16:00. Siamo nel cuore del centro storico: arrivate con un po’ di anticipo, i parcheggi vicini sono pochi.', x: 448, y: 338, url: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x12dcf1de02e02d27:0x8c4662a864733ebe' },
-    { id: 'villasole', cat: 'matrimonio', name: 'Villa Sole', zone: 'Str. Vicinale Scala Mala, 3 · fuori città', desc: 'Ricevimento dalle 18:00, open bar e festa dalle 23:30.', x: 548, y: 322, url: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x12dcf3d86e6df3ad:0x7d377dd770768a9c' },
+    { id: 'chiesa', cat: 'matrimonio', name: 'Chiesa di San Francesco', zone: 'Via Carlo Alberto, 46 · centro storico', desc: 'Cerimonia alle 16:00. Siamo nel cuore del centro storico: arrivate con un po’ di anticipo, i parcheggi vicini sono pochi.', x: 448, y: 338, url: q('Chiesa di San Francesco Alghero') },
+    { id: 'villasole', cat: 'matrimonio', name: 'Villa Sole', zone: 'Str. Vicinale Scala Mala, 3 · fuori città', desc: 'Ricevimento dalle 18:00, open bar e festa dalle 23:30.', x: 548, y: 322, url: q('Villasole Alghero') },
     { id: 'h1', cat: 'alberghi', name: '[HOTEL CONVENZIONATO 1]', zone: '[ZONA · DISTANZA DALLA CHIESA]', desc: '[CODICE O TARIFFA CONVENZIONATA, SCADENZA DEL BLOCCO CAMERE, COME PRENOTARE]', x: 504, y: 298, tag: 'SEGNAPOSTO', url: '' },
     { id: 'h2', cat: 'alberghi', name: '[HOTEL CONVENZIONATO 2]', zone: '[ZONA · DISTANZA DALLA CHIESA]', desc: '[CODICE O TARIFFA CONVENZIONATA, SCADENZA DEL BLOCCO CAMERE, COME PRENOTARE]', x: 514, y: 350, tag: 'SEGNAPOSTO', url: '' },
     { id: 'h3', cat: 'alberghi', name: '[HOTEL CONVENZIONATO 3]', zone: '[ZONA · DISTANZA DALLA CHIESA]', desc: '[CODICE O TARIFFA CONVENZIONATA, SCADENZA DEL BLOCCO CAMERE, COME PRENOTARE]', x: 392, y: 262, tag: 'SEGNAPOSTO', url: '' },
@@ -62,7 +67,7 @@
       return '<button type="button" data-filter="' + d[0] + '" aria-pressed="' + on + '" style="' + style + '">' + d[1] + '</button>';
     }).join('');
 
-    $('pins').innerHTML = shown.map(function (it) {
+    if (!useGmap) $('pins').innerHTML = shown.map(function (it) {
       var on = it.id === sel.id;
       var size = on ? 34 : 26;
       var ph = it.cat === 'alberghi';
@@ -102,6 +107,25 @@
         (it.tag ? '<span style="border:1px dashed #001F3F;color:#001F3F;border-radius:4px;padding:3px 8px;font-size:11px;letter-spacing:.18em">' + esc(it.tag) + '</span>' : '') +
         '</div></div>';
     }).join('');
+  }
+
+  // Mappa Google incorporata (solo se MYMAPS_ID è compilato)
+  var mid = String(MYMAPS_ID || '').trim();
+  var useGmap = /^[A-Za-z0-9_-]{10,}$/.test(mid);
+  if (useGmap) {
+    var fr = document.createElement('iframe');
+    fr.src = 'https://www.google.com/maps/d/embed?mid=' + encodeURIComponent(mid);
+    fr.title = 'Mappa Google: matrimonio, alberghi, cosa vedere, spiagge e ristoranti ad Alghero';
+    fr.loading = 'lazy';
+    fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    $('gmap').appendChild(fr);
+    $('gmap').hidden = false;
+    $('illustrata').hidden = true;
+    $('illustrata').style.display = 'none';
+    $('mapNote').textContent = 'Mappa Google: toccate un segnaposto per i dettagli, o usate l’elenco qui sotto.';
+    $('mapFull').href = 'https://www.google.com/maps/d/viewer?mid=' + encodeURIComponent(mid);
+    $('mapFull').hidden = false;
   }
 
   document.addEventListener('click', function (e) {
