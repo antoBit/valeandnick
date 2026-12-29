@@ -35,13 +35,14 @@ button,input{font-family:inherit}
  .fp-e{order:3;grid-column:1/-1;font-size:22px} .fp-p{order:4;grid-column:1/-1}
 }
 /* Scopri Alghero – polaroid da sfogliare (js/polaroid.js) */
+@font-face{font-family:'Dancing Script';src:url(../fonts/DancingScript.woff2) format('woff2');font-weight:600;font-display:swap}
 .polaroid{flex:0 1 360px;margin:8px 24px 0 0;display:flex;flex-direction:column;gap:28px}
 .pila{display:grid;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
 .pila figure{grid-area:1/1;margin:0;background:#FFFDF7;color:#0A1A2E;padding:14px 14px 0;box-sizing:border-box;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .35s ease,opacity .35s ease}
 .pila figure:not(:first-child){z-index:-1}
 .pila{isolation:isolate}
 .pila img{display:block;width:100%;height:auto;-webkit-user-drag:none}
-.pila figcaption{padding:18px 4px 20px;font-size:17px;letter-spacing:.06em;line-height:1.2;text-align:center}
+.pila figcaption{padding:12px 4px 16px;font-family:'Dancing Script',cursive;font-weight:600;font-size:28px;line-height:1.2;text-align:center}
 .pol-nav{display:flex;align-items:center;justify-content:center;gap:20px;font-size:17px;letter-spacing:.1em;color:#C5A059}
 .pol-nav button{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;background:none;border:2px solid #C5A059;border-radius:50%;color:#C5A059;cursor:pointer}
 @media (max-width:640px){.polaroid{flex-basis:100%;margin:8px 12px 0}}
