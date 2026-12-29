@@ -9,6 +9,7 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | `alghero.html` | Scopri Alghero: mappa Google My Maps incorporata (mappa illustrata se manca l'ID), filtri, scheda del luogo, elenco, "Come muoversi" |
 | `regali.html` | Servizi extra (regali): contributo libero al viaggio di nozze, riquadro con IBAN e causale (nessun pagamento online) |
 | `checkin.html` | Check-in RSVP con link personale `/nv-xxxxxxxx` (vedi GUIDA-CHECKIN.md) |
+| `lettera.html` | Lettera di invito (busta con sigillo, poi carta d'imbarco) mostrata sopra il check-in alla prima apertura del link. Riceve nomi, codice e scadenza da `checkin.js` |
 | `_redirects` | Regola Netlify: `/nv-*` mostra `checkin.html` |
 | `css/style.css` | Font e stili comuni (gli stili di dettaglio sono inline nell'HTML) |
 | `js/countdown.js` | Giorni mancanti al 24/09/2027 |
