@@ -1,5 +1,5 @@
 // Check-in RSVP con link personale: nickandvale.world/nv-xxxxxxxx
-// Step: benvenuti, passeggeri, menù, viaggio, carta d'imbarco.
+// Prima la lettera (lettera.html in sovrimpressione), poi gli step: benvenuti, passeggeri, menù, viaggio, carta d'imbarco.
 //
 // CONFIGURAZIONE: incollare in API_URL l'URL dell'App web di Google Apps Script (finisce con /exec).
 // Finché API_URL è vuoto la pagina funziona in DEMO con dati finti: aprire /nv-demo2027 o checkin.html?codice=nv-demo2027.
@@ -131,6 +131,7 @@
       (done ? 'background:#001F3F;color:#C5A059' : 'border:2px solid #001F3F') + '">' + (done ? 'CHECK-IN EFFETTUATO' : 'CHECK-IN DA FARE') + '</span>';
     var actions = '';
     if (s.modificabile) actions += btn('start', done ? 'MODIFICA RISPOSTE →' : 'INIZIA IL CHECK-IN →', BTN_NEXT);
+    actions += btn('letter', 'RIVEDI LA LETTERA', BTN_BACK);
     if (done && attending().length) actions += btn('pass', 'CARTA D\'IMBARCO', BTN_BACK);
     return '<div style="display:flex;flex-direction:column;gap:24px">' +
       header('PRENOTAZIONE ' + esc(s.code.toUpperCase()), esc(greeting()), status + ' ' + dl) + badge + sum +
@@ -303,6 +304,7 @@
         if (altro && !s.notes.trim()) { s.error = 'Avete scelto «Altro»: scriveteci nelle note per la cucina di cosa si tratta.'; break; }
         return go(4);
       case 'retry': return boot();
+      case 'letter': return showLetter();
       case 'pick': s[b.getAttribute('data-key')] = s[b.getAttribute('data-key')] === v ? '' : v; break;
       case 'nextFromGuests':
         var missing = s.membri.filter(function (g) { return g.daCompletare && isAttending(g.id) && !nameOf(g); });
@@ -316,11 +318,35 @@
     render();
   });
 
+  // ---- lettera di benvenuto (busta con sigillo -> carta d'imbarco), poi il check-in ----
+  function showLetter() {
+    var n = s.membri.filter(function (g) { return !g.daCompletare; }).map(function (g) { return g.nomeProprio || g.nome.split(' ')[0]; });
+    var names = n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1];
+    if (s.membri.some(function (g) { return g.daCompletare && g.nome === '+1'; })) names = (names + ' +1').trim(); // solo "+1", gli altri nomi da completare restano fuori
+    var d = new Date(s.scadenza), dl = isNaN(d) ? '' : ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
+    var f = document.createElement('iframe');
+    f.src = 'lettera.html?n=' + encodeURIComponent(names) + '&c=' + encodeURIComponent(s.code) + '&d=' + encodeURIComponent(dl);
+    f.title = 'Lettera di invito';
+    f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#132a47';
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(f);
+    function close(e) {
+      if (e.source !== f.contentWindow || e.data !== 'nv-lettera-chiudi') return;
+      try { localStorage.setItem('nv-lettera-' + s.code, '1'); } catch (err) {}
+      window.removeEventListener('message', close);
+      f.remove(); document.body.style.overflow = ''; window.scrollTo(0, 0);
+    }
+    window.addEventListener('message', close);
+  }
+
   // ---- avvio: codice dal percorso (/nv-xxxxxxxx), da ?codice= o dall'ultima visita ----
   function findCode() {
     var m = location.pathname.match(CODE_RE) || (new URLSearchParams(location.search).get('codice') || '').match(CODE_RE);
     if (m) return m[0].toLowerCase();
     try { return localStorage.getItem('nv-codice') || ''; } catch (err) { return ''; }
+  }
+  function letterSeen() {
+    try { return localStorage.getItem('nv-lettera-' + s.code) === '1'; } catch (err) { return false; }
   }
   function boot() {
     s.status = 'loading'; s.step = 0; render();
@@ -336,6 +362,7 @@
       s.status = 'ok'; s.membri = res.membri; s.risposta = res.risposta; s.scadenza = res.scadenza; s.modificabile = res.modificabile;
       loadAnswers();
       go(1);
+      if (!letterSeen()) showLetter(); // la lettera si apre da sola solo alla prima visita
     }).catch(function () { s.status = 'neterror'; render(); });
   }
 
