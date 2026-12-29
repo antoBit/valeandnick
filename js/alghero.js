@@ -3,8 +3,8 @@
 // x, y = posizione del pin sulla mappa illustrata (riquadro 648 x 408).
 (function () {
     var CATS = {
-    matrimonio: { label: 'MATRIMONIO', color: '#6A1B2E' },
-    alberghi: { label: 'ALBERGHI CONVENZIONATI', color: '#001F3F' },
+    matrimonio: { label: 'MATRIMONIO', color: '#001F3F' },
+    alberghi: { label: 'ALBERGHI CONVENZIONATI', color: '#6A1B2E' },
     vedere: { label: 'DA VEDERE', color: '#7A5A14' },
     spiagge: { label: 'SPIAGGE', color: '#1F6079' },
     mangiare: { label: 'DOVE MANGIARE', color: '#9A3F1A' }
@@ -57,7 +57,7 @@
 
     $('chips').innerHTML = chipDefs.map(function (d) {
       var on = f === d[0];
-      var col = d[0] === 'tutto' ? '#6A1B2E' : CATS[d[0]].color;
+      var col = d[0] === 'tutto' ? '#001F3F' : CATS[d[0]].color;
       var style = 'min-height:44px;padding:10px 18px;border-radius:22px;font-size:13px;letter-spacing:.18em;cursor:pointer;border:2px solid ' + col + ';background:' + (on ? col : 'transparent') + ';color:' + (on ? '#FFFFFF' : col);
       return '<button type="button" data-filter="' + d[0] + '" aria-pressed="' + on + '" style="' + style + '">' + d[1] + '</button>';
     }).join('');
@@ -79,7 +79,7 @@
     if (sel.tag) d += '<span style="align-self:flex-start;border:1px dashed #C5A059;color:#C5A059;border-radius:4px;padding:4px 10px;font-size:11px;letter-spacing:.2em">' + esc(sel.tag) + '</span>';
     d += '<div style="flex:1 1 auto"></div>';
     d += sel.url
-      ? '<a href="' + esc(sel.url) + '" target="_blank" rel="noopener" style="align-self:flex-start;background:#C5A059;color:#6A1B2E;padding:12px 22px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px;font-size:14px;letter-spacing:.18em">APRI IN GOOGLE MAPS</a>'
+      ? '<a href="' + esc(sel.url) + '" target="_blank" rel="noopener" style="align-self:flex-start;background:#C5A059;color:#001F3F;padding:12px 22px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px;font-size:14px;letter-spacing:.18em">APRI IN GOOGLE MAPS</a>'
       : '<span style="font-size:13px;letter-spacing:.15em;color:#C5A059">[LINK E INDIRIZZO DA INSERIRE]</span>';
     $('detail').innerHTML = d;
 
@@ -89,17 +89,17 @@
     $('cards').innerHTML = shown.map(function (it) {
       var on = it.id === sel.id;
       var ph = it.cat === 'alberghi';
-      var card = 'box-sizing:border-box;background:#FFFFFF;border:2px solid ' + (on ? '#C5A059' : (ph ? '#6A1B2E' : 'transparent')) + ';' + (ph ? 'border-style:dashed;' : '') + 'border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:8px;min-height:240px';
+      var card = 'box-sizing:border-box;background:#FFFFFF;border:2px solid ' + (on ? '#C5A059' : (ph ? '#001F3F' : 'transparent')) + ';' + (ph ? 'border-style:dashed;' : '') + 'border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:8px;min-height:240px';
       var badge = 'width:28px;height:28px;border-radius:50%;background:' + it.color + ';color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto';
       return '<div style="' + card + '">' +
-        '<div style="display:flex;align-items:center;gap:12px"><span style="' + badge + '">' + it.n + '</span><span style="font-size:12px;letter-spacing:.2em;color:#6A1B2E">' + esc(it.catLabel) + '</span></div>' +
-        '<span style="font-size:20px;line-height:1.25;letter-spacing:.04em;color:#6A1B2E">' + esc(it.name) + '</span>' +
-        '<span style="font-size:13px;letter-spacing:.1em;color:#6A1B2E">' + esc(it.zone) + '</span>' +
-        '<p style="margin:0;font-size:14px;color:#2B1017">' + esc(it.desc) + '</p>' +
+        '<div style="display:flex;align-items:center;gap:12px"><span style="' + badge + '">' + it.n + '</span><span style="font-size:12px;letter-spacing:.2em;color:#001F3F">' + esc(it.catLabel) + '</span></div>' +
+        '<span style="font-size:20px;line-height:1.25;letter-spacing:.04em;color:#001F3F">' + esc(it.name) + '</span>' +
+        '<span style="font-size:13px;letter-spacing:.1em;color:#001F3F">' + esc(it.zone) + '</span>' +
+        '<p style="margin:0;font-size:14px;color:#0A1A2E">' + esc(it.desc) + '</p>' +
         '<div style="flex:1 1 auto"></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">' +
-        '<button type="button" data-select="' + it.id + '" data-scroll="1" style="background:none;border:none;padding:10px 0;min-height:44px;cursor:pointer;font-size:13px;letter-spacing:.15em;color:#6A1B2E;text-decoration:underline">VEDI SULLA MAPPA</button>' +
-        (it.tag ? '<span style="border:1px dashed #6A1B2E;color:#6A1B2E;border-radius:4px;padding:3px 8px;font-size:11px;letter-spacing:.18em">' + esc(it.tag) + '</span>' : '') +
+        '<button type="button" data-select="' + it.id + '" data-scroll="1" style="background:none;border:none;padding:10px 0;min-height:44px;cursor:pointer;font-size:13px;letter-spacing:.15em;color:#001F3F;text-decoration:underline">VEDI SULLA MAPPA</button>' +
+        (it.tag ? '<span style="border:1px dashed #001F3F;color:#001F3F;border-radius:4px;padding:3px 8px;font-size:11px;letter-spacing:.18em">' + esc(it.tag) + '</span>' : '') +
         '</div></div>';
     }).join('');
   }
