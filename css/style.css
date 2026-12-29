@@ -3,7 +3,7 @@
 @font-face{font-family:'Skyfont';src:url(../fonts/Skyfont.otf) format('opentype');font-display:swap}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:'Ticketing','Share Tech Mono',ui-monospace,monospace;background:#F4EEDF}
-body.dark{background:#6A1B2E}
+body.dark{background:#001F3F}
 a{color:inherit;text-decoration:none}
 a:hover{opacity:.85}
 button,input{font-family:inherit}

@@ -40,21 +40,21 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  var chipBase = 'cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.1em;border:2px solid #6A1B2E;';
-  function chipStyle(on) { return chipBase + (on ? 'background:#6A1B2E;color:#C5A059;' : 'background:transparent;color:#6A1B2E;'); }
-  var btnBase = 'cursor:pointer;min-height:44px;padding:8px 18px;border-radius:4px;font-size:14px;letter-spacing:.15em;border:2px solid #6A1B2E;';
-  function btnStyle(on) { return btnBase + (on ? 'background:#6A1B2E;color:#C5A059;' : 'background:transparent;color:#6A1B2E;'); }
-  var BTN_BACK = 'cursor:pointer;min-height:48px;padding:12px 24px;border:2px solid #6A1B2E;border-radius:4px;background:transparent;color:#6A1B2E;font-size:15px;letter-spacing:.2em';
-  var BTN_NEXT = 'cursor:pointer;min-height:48px;padding:12px 28px;border:0;border-radius:4px;background:#6A1B2E;color:#C5A059;font-size:15px;letter-spacing:.2em';
-  var INPUT = 'box-sizing:border-box;min-height:48px;padding:10px 14px;border:2px solid #6A1B2E;border-radius:6px;background:#FBF8F0;color:#2B1017;font-size:17px;letter-spacing:.1em';
+  var chipBase = 'cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.1em;border:2px solid #001F3F;';
+  function chipStyle(on) { return chipBase + (on ? 'background:#001F3F;color:#C5A059;' : 'background:transparent;color:#001F3F;'); }
+  var btnBase = 'cursor:pointer;min-height:44px;padding:8px 18px;border-radius:4px;font-size:14px;letter-spacing:.15em;border:2px solid #001F3F;';
+  function btnStyle(on) { return btnBase + (on ? 'background:#001F3F;color:#C5A059;' : 'background:transparent;color:#001F3F;'); }
+  var BTN_BACK = 'cursor:pointer;min-height:48px;padding:12px 24px;border:2px solid #001F3F;border-radius:4px;background:transparent;color:#001F3F;font-size:15px;letter-spacing:.2em';
+  var BTN_NEXT = 'cursor:pointer;min-height:48px;padding:12px 28px;border:0;border-radius:4px;background:#001F3F;color:#C5A059;font-size:15px;letter-spacing:.2em';
+  var INPUT = 'box-sizing:border-box;min-height:48px;padding:10px 14px;border:2px solid #001F3F;border-radius:6px;background:#FBF8F0;color:#0A1A2E;font-size:17px;letter-spacing:.1em';
   function btn(action, label, style, extra) { return '<button type="button" data-action="' + action + '"' + (extra || '') + ' style="' + style + '">' + label + '</button>'; }
   function header(kicker, title, text) {
     return '<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;letter-spacing:.25em">' + kicker + '</span>' +
       '<h2 style="margin:0;font-size:28px;font-weight:400;letter-spacing:.05em">' + title + '</h2>' +
-      '<p style="margin:0;font-size:15px;color:#2B1017">' + text + '</p></div>';
+      '<p style="margin:0;font-size:15px;color:#0A1A2E">' + text + '</p></div>';
   }
   function errorBox() {
-    return s.error ? '<p role="alert" style="margin:0;font-size:14px;letter-spacing:.04em;color:#6A1B2E;border:2px solid #6A1B2E;border-radius:6px;padding:10px 14px">' + esc(s.error) + '</p>' : '';
+    return s.error ? '<p role="alert" style="margin:0;font-size:14px;letter-spacing:.04em;color:#001F3F;border:2px solid #001F3F;border-radius:6px;padding:10px 14px">' + esc(s.error) + '</p>' : '';
   }
   function nav(nextAction, nextLabel, nextStyle) {
     return '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
@@ -87,8 +87,8 @@
       '</div>' + errorBox() +
       '<div style="display:flex;justify-content:flex-end"><button type="submit" style="' + BTN_NEXT + '">CERCA PRENOTAZIONE →</button></div></form>';
     if (SHOW_TEST_CODES) {
-      var t = 'cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.08em;border:2px solid #6A1B2E;background:transparent;color:#6A1B2E';
-      h += '<div style="box-sizing:border-box;border:2px dashed #6A1B2E;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">' +
+      var t = 'cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.08em;border:2px solid #001F3F;background:transparent;color:#001F3F';
+      h += '<div style="box-sizing:border-box;border:2px dashed #001F3F;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">' +
         '<span style="font-size:12px;letter-spacing:.2em">SOLO PROTOTIPO · CODICI DI PROVA</span><div style="display:flex;flex-wrap:wrap;gap:10px">' +
         btn('useFamily', 'NV-7K4Q · FAMIGLIA GIÀ DEFINITA', t) + btn('usePlusOne', 'NV-9M2X · +1 LIBERO', t) + '</div></div>';
     }
@@ -104,7 +104,7 @@
       '<div style="display:flex;flex-direction:column;gap:14px">';
     i.guests.forEach(function (g) {
       var yes = isAttending(g.id);
-      h += '<div style="box-sizing:border-box;border:2px solid #6A1B2E;border-radius:8px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between">' +
+      h += '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between">' +
         '<div style="display:flex;flex-direction:column"><span style="font-size:12px;letter-spacing:.2em;opacity:.75">' + roleOf(g) + '</span><span style="font-size:20px;letter-spacing:.06em">' + esc(g.name) + '</span></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
         btn('attendYes', 'CI SARÒ', btnStyle(yes), ' data-id="' + g.id + '" aria-pressed="' + yes + '"') +
@@ -113,7 +113,7 @@
     });
     if (hasFreeSlot()) {
       var off = s.plusChosen && !s.plusOn;
-      h += '<div style="box-sizing:border-box;border:2px solid #6A1B2E;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">' +
+      h += '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">' +
         '<div style="display:flex;flex-direction:column"><span style="font-size:12px;letter-spacing:.2em;opacity:.75">ACCOMPAGNATORE (+1)</span><span style="font-size:16px;letter-spacing:.04em">Hai un posto in più: vuoi portare qualcuno?</span></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
         btn('plusYes', 'AGGIUNGO UN ACCOMPAGNATORE', btnStyle(s.plusOn), ' aria-pressed="' + s.plusOn + '"') +
@@ -135,7 +135,7 @@
       h += '<div style="display:flex;flex-direction:column;gap:18px">';
       list.forEach(function (g) {
         var cur = dietOf(g);
-        h += '<div style="box-sizing:border-box;border:2px solid #6A1B2E;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">' +
+        h += '<div style="box-sizing:border-box;border:2px solid #001F3F;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">' +
           '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline"><span style="font-size:18px;letter-spacing:.06em">' + esc(g.name) + '</span><span style="font-size:12px;letter-spacing:.18em;opacity:.75">' + roleOf(g) + '</span></div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
           (g.child ? DIET_CHILD : DIET).map(function (label) {
@@ -146,7 +146,7 @@
       h += '</div><div style="display:flex;flex-direction:column;gap:8px"><label for="notes" style="font-size:13px;letter-spacing:.2em">NOTE PER LA CUCINA (FACOLTATIVO)</label>' +
         '<input id="notes" data-field="notes" type="text" value="' + esc(s.notes) + '" placeholder="Es. specificare allergie particolari" style="' + INPUT + ';font-size:16px;letter-spacing:normal"></div>';
     } else {
-      h += '<p style="margin:0;font-size:15px;color:#2B1017">Nessun passeggero confermato: puoi passare allo step successivo.</p>';
+      h += '<p style="margin:0;font-size:15px;color:#0A1A2E">Nessun passeggero confermato: puoi passare allo step successivo.</p>';
     }
     return h + nav('next', 'AVANTI →') + '</div>';
   }
@@ -162,7 +162,7 @@
       header('STEP 4 · VIAGGIO E ALLOGGIO', 'Come arriverete ad Alghero?', 'Ci aiuta a organizzare gli spostamenti. Nella pagina <a href="alghero.html" style="text-decoration:underline">Scopri Alghero</a> trovate i nostri consigli su trasporti e alloggi.') +
       '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;letter-spacing:.2em">MEZZO DI TRASPORTO</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + chips(TRAVEL, 'travel') + '</div></div>' +
       '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;letter-spacing:.2em">ALLOGGIO</span><div style="display:flex;flex-wrap:wrap;gap:10px">' + chips(STAY, 'stay') + '</div></div>' +
-      errorBox() + nav('submit', 'CONFERMA CHECK-IN', BTN_NEXT.replace('background:#6A1B2E;color:#C5A059', 'background:#C5A059;color:#6A1B2E')) + '</div>';
+      errorBox() + nav('submit', 'CONFERMA CHECK-IN', BTN_NEXT.replace('background:#001F3F;color:#C5A059', 'background:#C5A059;color:#001F3F')) + '</div>';
   }
 
   function step5() {
@@ -173,7 +173,7 @@
       header('STEP 5 · IMBARCO', has ? 'Check-in completato: buon viaggio!' : 'Grazie per averci avvisato',
         has ? 'Ecco la vostra carta d\'imbarco. Non vediamo l\'ora di festeggiare con voi.' : 'Ci dispiace non potervi avere a bordo. Potete cambiare risposta fino alla data limite.');
     if (has) {
-      h += '<div style="position:relative;display:flex;background:#6A1B2E;color:#F4EEDF;border-radius:14px">' +
+      h += '<div style="position:relative;display:flex;background:#001F3F;color:#F4EEDF;border-radius:14px">' +
         '<div style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:24px 28px;display:flex;flex-direction:column;gap:16px">' +
         '<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.2em;color:#C5A059"><span>CARTA D\'IMBARCO</span><span>NV 2409</span></div>' +
         '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:28px;letter-spacing:.08em;line-height:1;color:#C5A059"><span>INSIEME</span>' +
@@ -191,16 +191,16 @@
         '<div style="position:absolute;right:138px;top:-12px;width:24px;height:24px;border-radius:50%;background:#F4EEDF"></div>' +
         '<div style="position:absolute;right:138px;bottom:-12px;width:24px;height:24px;border-radius:50%;background:#F4EEDF"></div></div>';
     }
-    return h + '<p style="margin:0;font-size:14px;color:#2B1017">Puoi modificare le risposte fino al 25 maggio 2027. Il tavolo ti verrà comunicato più avanti.</p>' +
+    return h + '<p style="margin:0;font-size:14px;color:#0A1A2E">Puoi modificare le risposte fino al 25 maggio 2027. Il tavolo ti verrà comunicato più avanti.</p>' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">' + btn('edit', 'MODIFICA RISPOSTE', BTN_BACK) +
-      '<a href="index.html" style="background:#6A1B2E;color:#C5A059;padding:12px 28px;min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px;font-size:15px;letter-spacing:.2em">TORNA ALLA HOME</a></div></div>';
+      '<a href="index.html" style="background:#001F3F;color:#C5A059;padding:12px 28px;min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:4px;font-size:15px;letter-spacing:.2em">TORNA ALLA HOME</a></div></div>';
   }
 
   function render() {
     document.getElementById('progress').innerHTML = STEP_NAMES.map(function (n, i) {
       var cur = i + 1 === s.step, done = i + 1 < s.step;
       var st = 'box-sizing:border-box;min-height:36px;padding:6px 14px;border-radius:999px;font-size:12px;letter-spacing:.18em;display:inline-flex;align-items:center;border:1px solid #C5A059;' +
-        (cur ? 'background:#C5A059;color:#6A1B2E;' : done ? 'background:#561523;color:#C5A059;' : 'background:transparent;color:#C5A059;');
+        (cur ? 'background:#C5A059;color:#001F3F;' : done ? 'background:#00152B;color:#C5A059;' : 'background:transparent;color:#C5A059;');
       return '<li style="' + st + '"' + (cur ? ' aria-current="step"' : '') + '>' + (i + 1) + ' · ' + n + '</li>';
     }).join('');
     document.getElementById('step').innerHTML = [step1, step2, step3, step4, step5][s.step - 1]();
