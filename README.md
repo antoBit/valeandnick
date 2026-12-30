@@ -13,6 +13,9 @@ Sito statico: HTML + CSS + JavaScript, senza framework e senza build. Si apre an
 | `_headers` | Intestazioni Netlify: protezioni di base e cache dei font |
 | `_redirects` | Regola Netlify: `/nv-*` mostra `checkin.html` |
 | `css/style.css` | Font e stili comuni (gli stili di dettaglio sono inline nell'HTML) |
+| `img/polaroid-*.jpg` | Foto di Nicola per le polaroid di Scopri Alghero |
+| `js/polaroid.js` | Mazzo di polaroid da sfogliare |
+| `fonts/DancingScript.woff2` | Corsivo delle didascalie delle polaroid (licenza libera SIL OFL 1.1) |
 | `js/countdown.js` | Giorni mancanti al 24/09/2027 |
 | `js/alghero.js` | Dati dei luoghi (array `raw`) e logica di mappa/filtri |
 | `js/regali.js` | Apre il riquadro del bonifico e gestisce i pulsanti «Copia» |
